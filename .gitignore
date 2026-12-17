@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: data and outputs (never commit)
+.DS_Store
+.vscode/
+data/
+runs/
+*.parquet
+*.h5
+*.pt
+*.pth
+*.npy
+*.npz
