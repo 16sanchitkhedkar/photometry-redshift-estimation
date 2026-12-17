@@ -1,6 +1,6 @@
 # photometry-redshift-estimation
 
-Photometric redshift estimation from galaxy images and colors (CS6140 project).
+Photometric redshift estimation from galaxy images and colors.
 
 We predict the spectroscopic redshift of 190,555 DESI galaxies from 64×64 g, r, z image cutouts and
 24 catalog features built from five-band photometry (g, r, z, W1, W2), with an uncertainty for the
@@ -8,39 +8,6 @@ Gaussian-head models. To keep the evaluation honest we hold out whole 2° sky pa
 and tune every model with cross-validation grouped by sky patch. On held-out sky, the hybrid CNN
 (images + catalog) is best, the catalog MLP is close behind, and images alone are clearly worse.
 
-Repository: <https://github.com/16sanchitkhedkar/photometry-redshift-estimation>
-
-## Results
-
-Test set (27,220 galaxies, whole sky patches never used for training or tuning), from Table 3 of
-the report:
-
-| Model                          | σ_NMAD | Outliers |    R² |
-| ------------------------------ | -----: | -------: | ----: |
-| Hybrid CNN (images + catalog)  | 0.0185 |    0.79% | 0.700 |
-| MLP (catalog)                  | 0.0191 |    0.83% | 0.694 |
-| Gradient boosting (catalog)    | 0.0202 |    0.87% | 0.695 |
-| CNN (images only)              | 0.0249 |    0.90% | 0.661 |
-| Gradient boosting, g, r, z only | 0.0374 |    1.62% | 0.575 |
-
-Δ = (ẑ − z)/(1 + z); σ_NMAD = 1.4826 · median|Δ − median Δ|; outliers are |Δ| > 0.15. See
-[`report/report.pdf`](report/report.pdf) for the rest (all ten models, confidence intervals, per-class
-and per-bin results).
-
-Main findings:
-
-- **Catalog features carry most of the information.** The infrared W1, W2 bands, fiber magnitudes and
-  shape measurements roughly halve the scatter of a g, r, z-only model (CV 0.039 → 0.021 for gradient
-  boosting), so even classical models beat the image-only CNN.
-- **Images still add information.** The hybrid beats the best catalog model (MLP) on both CV and test;
-  the paired bootstrap difference is 0.0006 [0.0004, 0.0008]. The gain is concentrated in bright
-  galaxies (r < 17: 0.0107 → 0.0095, 11% better) and vanishes for faint ones (r > 19.5).
-- **All models meet the LSST requirements** (σ_NMAD < 0.05, outliers < 10%); the hybrid and both
-  MLPs also meet the 0.02 goal.
-- **Everything fails above z ≈ 0.8.** The 113 test galaxies there (0.4%) are 96% outliers and drag test
-  R² from 0.91 to 0.70, so σ_NMAD and the outlier fraction are the primary metrics.
-- **Uncertainties rank errors but are not calibrated.** Gaussian heads are too wide in the core and too
-  narrow in the tails; no single temperature fixes both the 68% and 95% intervals.
 
 ## Setup
 
@@ -110,6 +77,5 @@ Notes:
   - `figures.py`: report figures and results tables
   - `sample_astroclip.py`: exploration script that streams a few rows to inspect the dataset; not part of the pipeline
 - `notebooks/`: `kaggle_cnn.ipynb` trains the CNN and hybrid on a Kaggle GPU
-- `report/`: `report.tex` and `report.pdf`, the full write-up, and its `figures/`
 - `data/`: local data (git-ignored)
 - `runs/`: model outputs, predictions and figures (git-ignored)

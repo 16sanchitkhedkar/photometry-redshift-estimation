@@ -8,3 +8,5 @@ astropy
 datasets
 huggingface_hub
 tqdm
+pyarrow
+scipy
